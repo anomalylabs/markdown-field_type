@@ -58,7 +58,9 @@ class MarkdownFieldType extends FieldType
      * @var array
      */
     protected $config = [
-        'height' => 300,
+        'height'     => 300,
+        'parse_twig' => false,
+        'safe_mode'  => true,
     ];
 
     /**

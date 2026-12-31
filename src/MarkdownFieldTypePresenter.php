@@ -66,22 +66,34 @@ class MarkdownFieldTypePresenter extends FieldTypePresenter
     /**
      * Return the rendered content.
      *
+     * @param  array $payload
      * @return string
      */
     public function render(array $payload = [])
     {
-        return (string)$this->template->render($this->parse(), (new Decorator())->decorate($payload));
+        $parsed = $this->parse();
+
+        if (!$this->object->config('parse_twig', false)) {
+            return (string) $parsed;
+        }
+
+        return (string) $this->template->render($parsed, (new Decorator())->decorate($payload));
     }
 
     /**
      * Return the parsed content.
      *
-     * @param  array $payload
      * @return string
      */
     public function parse()
     {
-        return (new Markdown())->parse($this->object->getValue());
+        $markdown = new Markdown();
+
+        if (method_exists($markdown, 'setSafeMode')) {
+            $markdown->setSafeMode((bool) $this->object->config('safe_mode', true));
+        }
+
+        return $markdown->parse($this->object->getValue());
     }
 
     /**
